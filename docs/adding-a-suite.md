@@ -120,8 +120,10 @@ LANGFUSE_BASE_URL=https://langfuse.apify.dev LANGFUSE_PUBLIC_KEY=... LANGFUSE_SE
 
 `--dry-run` shows what would change. Sync matches scenarios by `id` and
 archives items whose file is gone, so never rename an id. For a suite on
-`main`, the AI team runs the sync after merge. For a one-off run, sync from
-your branch with the sandbox keys.
+`main`, CI syncs after merge once the AI team adds a step for it to the
+`sync-scenarios` job in `.github/workflows/test.yaml` with the project's keys
+as repository secrets. For a one-off run, sync from your branch with the
+sandbox keys.
 
 ## 4. Run it
 
