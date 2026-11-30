@@ -8,8 +8,8 @@ scenarios/<suite>/<owner>/<subject-slug>.yaml   →   Langfuse dataset "<suite>"
 profiles/<suite>.yaml                             →   what is under test, tools per skill, fix areas
 ```
 
-The repo is the source of truth. Edit here, open a PR, then run
-`npm run scenarios:sync` (or let CI do it). Edits made in the Langfuse UI are
+The repo is the source of truth. Edit here and open a PR. After the merge, CI
+syncs `store-actors` to Langfuse. Edits made in the Langfuse UI are
 overwritten by the next sync.
 
 ## Write a scenario

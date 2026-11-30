@@ -31,6 +31,35 @@ jobs:
       - name: Validate scenario files against the contract
         run: npm run scenarios:check
 
+  sync-scenarios:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: agent-evals
+    runs-on: ubuntu-latest
+    concurrency: sync-scenarios
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build -w contract
+      - name: Sync store-actors to Langfuse
+        working-directory: tools
+        env:
+          LANGFUSE_BASE_URL: https://langfuse.apify.dev
+          LANGFUSE_PUBLIC_KEY: ${{ secrets.LANGFUSE_STORE_ACTORS_PUBLIC_KEY }}
+          LANGFUSE_SECRET_KEY: ${{ secrets.LANGFUSE_STORE_ACTORS_SECRET_KEY }}
+        # Runs can finish out of order or be re-run; syncing an older commit
+        # would revert newer items and archive scenarios added since.
+        run: |
+          git fetch --depth=1 origin main
+          if [ "$(git rev-parse FETCH_HEAD)" != "$GITHUB_SHA" ]; then
+            echo "Skipping: $GITHUB_SHA is no longer the head of main."
+            exit 0
+          fi
+          npx tsx src/scenarios-sync.ts --suite=store-actors
+
   unit-tests:
     runs-on: ubuntu-latest
     steps:
